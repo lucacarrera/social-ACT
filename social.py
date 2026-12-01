@@ -18,6 +18,8 @@ Variabili d'ambiente (in GitHub sono i "Secrets"):
   TELEGRAM_CHAT_ID    canale/gruppo Telegram: "@nomecanale" oppure ID numerico (-100...)
 Se TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID sono impostati, i post senza "piattaforme"
 vanno anche su Telegram; altrimenti solo su Facebook e Instagram.
+Su Telegram ogni post esce una sola volta, alla prima data utile dell'elenco "date";
+con "date_telegram" si indicano invece date specifiche solo per Telegram.
 Opzionali:
   GRAPH_VERSION     versione delle API Meta (default v25.0)
   TOLLERANZA_ORE    ritardo massimo accettato per un post in arretrato (default 6)
@@ -164,6 +166,17 @@ def carica_post():
             except ValueError as e:
                 errori.append(f"{dove}: data '{d}' non valida ({e}); usa il formato \"AAAA-MM-GG HH:MM\"")
 
+        date_tg = None
+        if voce.get("date_telegram"):
+            grezze_tg = voce["date_telegram"] if isinstance(voce["date_telegram"], list) else [voce["date_telegram"]]
+            date_tg = []
+            for d in grezze_tg:
+                try:
+                    date_tg.append(parse_data(d))
+                except ValueError as e:
+                    errori.append(f"{dove}: date_telegram '{d}' non valida ({e}); usa il formato \"AAAA-MM-GG HH:MM\"")
+            date_tg = sorted(set(date_tg))
+
         post.append({
             "id": pid,
             "testo": testo,
@@ -172,6 +185,7 @@ def carica_post():
             "immagine": immagine,
             "piattaforme": piattaforme,
             "date": sorted(set(quando)),
+            "date_tg": date_tg,
             "sfondo": str(voce.get("sfondo") or "auto"),
         })
 
@@ -286,6 +300,39 @@ def url_immagine_ig(post):
 
 def da_considerare(quando, ora):
     return ora - quando <= TOLLERANZA
+
+
+def date_piattaforma(post, piattaforma):
+    """Restituisce (date, una_volta): su Telegram, senza date_telegram, il post esce una sola volta."""
+    if piattaforma == "telegram":
+        if post["date_tg"]:
+            return post["date_tg"], False
+        return post["date"], True
+    return post["date"], False
+
+
+def gia_uscito(post, piattaforma, stato):
+    prefisso = f"{post['id']}|"
+    return any(k.startswith(prefisso) and k.endswith(f"|{piattaforma}") and v.get("esito") == "ok"
+               for k, v in stato.items())
+
+
+def piano(post, stato, ora):
+    """Elenco ordinato di (data, piattaforme) previste, per la visualizzazione."""
+    righe = {}
+    for pl in post["piattaforme"]:
+        date, una_volta = date_piattaforma(post, pl)
+        if una_volta:
+            uscite = [q for q in date if stato.get(chiave(post, q, pl), {}).get("esito") == "ok"]
+            if not uscite and gia_uscito(post, pl, stato):
+                continue  # già pubblicato in una data che non è più nell'elenco
+            if not uscite:
+                utili = [q for q in date if da_considerare(q, ora)]
+                uscite = utili[:1] or date[:1]
+            date = uscite[:1]
+        for q in date:
+            righe.setdefault(q, []).append(pl)
+    return sorted(righe.items())
 
 
 # ---------------------------------------------------------------- API Meta
@@ -408,8 +455,8 @@ def cmd_controlla(_args):
         except Exception as e:
             raise ErroreConfig(f"post '{p['id']}': immagine non leggibile ({e})")
         print(f"• {p['id']}  [{', '.join(p['piattaforme'])}]  {p['immagine']}")
-        for q in p["date"]:
-            esiti = {pl: stato.get(chiave(p, q, pl), {}).get("esito") for pl in p["piattaforme"]}
+        for q, piattaforme in piano(p, stato, ora):
+            esiti = {pl: stato.get(chiave(p, q, pl), {}).get("esito") for pl in piattaforme}
             if all(e == "ok" for e in esiti.values()):
                 nota = "pubblicato"
             elif q > ora:
@@ -418,7 +465,7 @@ def cmd_controlla(_args):
                 nota = "da pubblicare al prossimo giro"
             else:
                 nota = "passato" + ("" if any(esiti.values()) else " (non verrà pubblicato)")
-            print(f"    {q.strftime('%a %d/%m/%Y %H:%M')}  → {nota}")
+            print(f"    {q.strftime('%a %d/%m/%Y %H:%M')}  [{', '.join(piattaforme)}]  → {nota}")
     return 0
 
 
@@ -442,50 +489,57 @@ def cmd_pubblica(args):
     cfg = None if args.prova else Config.da_env()
     ora = datetime.now(TZ)
     pubblicati = errori = 0
+    simulati = set()
 
     for p in posts:
-        for quando in p["date"]:
+        lavori = []
+        for piattaforma in p["piattaforme"]:
+            date, una_volta = date_piattaforma(p, piattaforma)
+            lavori += [(q, piattaforma, una_volta) for q in date]
+        for quando, piattaforma, una_volta in sorted(lavori, key=lambda x: (x[0], PIATTAFORME.index(x[1]))):
             if quando > ora:
                 continue
-            for piattaforma in p["piattaforme"]:
-                k = chiave(p, quando, piattaforma)
-                record = stato.get(k, {})
-                if record.get("esito") in ("ok", "saltato", "fallito"):
-                    continue
-                etichetta = f"{p['id']} ({quando.strftime('%d/%m %H:%M')}) su {piattaforma}"
+            if una_volta and (gia_uscito(p, piattaforma, stato) or (p["id"], piattaforma) in simulati):
+                continue
+            k = chiave(p, quando, piattaforma)
+            record = stato.get(k, {})
+            if record.get("esito") in ("ok", "saltato", "fallito"):
+                continue
+            etichetta = f"{p['id']} ({quando.strftime('%d/%m %H:%M')}) su {piattaforma}"
 
-                if not da_considerare(quando, ora):
-                    if ora - quando < timedelta(days=2):  # i post più vecchi si archiviano senza avvisi
-                        print(f"::warning::{etichetta}: saltato, in ritardo di oltre {TOLLERANZA}")
-                    if args.prova:
-                        continue
-                    stato[k] = {"esito": "saltato", "il": ora_iso(), "motivo": "troppo in ritardo"}
-                    salva_stato(stato)
-                    continue
-
+            if not da_considerare(quando, ora):
+                if ora - quando < timedelta(days=2):  # i post più vecchi si archiviano senza avvisi
+                    print(f"::warning::{etichetta}: saltato, in ritardo di oltre {TOLLERANZA}")
                 if args.prova:
-                    print(f"[PROVA] pubblicherei {etichetta}")
                     continue
-
-                try:
-                    if piattaforma == "facebook":
-                        id_meta = pubblica_facebook(p, cfg)
-                    elif piattaforma == "instagram":
-                        id_meta = pubblica_instagram(p, cfg)
-                    else:
-                        id_meta = pubblica_telegram(p, cfg)
-                    stato[k] = {"esito": "ok", "il": ora_iso(), "id": id_meta}
-                    pubblicati += 1
-                    print(f"Pubblicato {etichetta} → {id_meta}")
-                except (ErroreMeta, ErroreConfig, OSError) as e:
-                    tentativi = record.get("tentativi", 0) + 1
-                    definitivo = tentativi >= MAX_TENTATIVI
-                    stato[k] = {"esito": "fallito" if definitivo else "errore", "il": ora_iso(),
-                                "tentativi": tentativi, "errore": str(e)[:500]}
-                    errori += 1
-                    print(f"::error::{etichetta}: {e}"
-                          + (" (rinuncio dopo 3 tentativi)" if definitivo else " (riprovo al prossimo giro)"))
+                stato[k] = {"esito": "saltato", "il": ora_iso(), "motivo": "troppo in ritardo"}
                 salva_stato(stato)
+                continue
+
+            if args.prova:
+                print(f"[PROVA] pubblicherei {etichetta}")
+                simulati.add((p["id"], piattaforma))
+                continue
+
+            try:
+                if piattaforma == "facebook":
+                    id_meta = pubblica_facebook(p, cfg)
+                elif piattaforma == "instagram":
+                    id_meta = pubblica_instagram(p, cfg)
+                else:
+                    id_meta = pubblica_telegram(p, cfg)
+                stato[k] = {"esito": "ok", "il": ora_iso(), "id": id_meta}
+                pubblicati += 1
+                print(f"Pubblicato {etichetta} → {id_meta}")
+            except (ErroreMeta, ErroreConfig, OSError) as e:
+                tentativi = record.get("tentativi", 0) + 1
+                definitivo = tentativi >= MAX_TENTATIVI
+                stato[k] = {"esito": "fallito" if definitivo else "errore", "il": ora_iso(),
+                            "tentativi": tentativi, "errore": str(e)[:500]}
+                errori += 1
+                print(f"::error::{etichetta}: {e}"
+                      + (" (rinuncio dopo 3 tentativi)" if definitivo else " (riprovo al prossimo giro)"))
+            salva_stato(stato)
 
     print(f"Pubblicati: {pubblicati}, errori: {errori}")
     return 1 if errori else 0
