@@ -30,7 +30,7 @@ post:
       #FingerFood #CorsoDiCucina #AperitivoDelleFeste #IdeeNatale #CapodannoInTavola #CucinaCreativa
     immagine: locandine/il_finger_food_p45.png
     date:
-     - "2026-12-06 21:30"
+      - "2026-12-06 21:30"
 
   - id: Corso-Professionale
     testo: |
@@ -50,17 +50,17 @@ post:
       #cucinaprofessionale #diventarecuoco #corsodicucina #Torino #AssociazioneCuochiTorino
     immagine: locandine/corso_professionale_2027_B_solo_edizioni_p45.png
     date:
-     - "2026-12-06 15:40"
+      - "2026-12-06 15:40"
 
-       - id: porte-aperte
+  - id: porte-aperte
     testo: |
-      L'Associazione Cuochi di Torino vi invita ai nostri eventi natalizi! Venite a gustare una tazza di zabaglione o di cioccolata calda e a scoprire i nostri  corsi!
+      L'Associazione Cuochi di Torino vi invita ai nostri eventi natalizi! Venite a gustare una tazza di zabaglione o di cioccolata calda e a scoprire i nostri corsi!
 
       Vi aspettiamo 𝘀𝗮𝗯𝗮𝘁𝗼 𝟭𝟵 𝗲 𝗱𝗼𝗺𝗲𝗻𝗶𝗰𝗮 𝟮𝟬 dicembre, 𝗱𝗮𝗹𝗹𝗲 𝟭𝟱:𝟬𝟬 𝗮𝗹𝗹𝗲 𝟭𝟴:𝟬𝟬, nella nostra sede di Via Bogino 17 a Torino.
 
       I nostri chef saranno pronti a rispondere alle vostre domande e curiosità!
 
-      Sabato 19 avremo il piacere di ospitare 𝗹𝗹 𝗠𝗮𝗲𝘀𝘁𝗿𝗼 𝗱𝗲𝗹 𝗚𝘂𝘀𝘁𝗼 𝗖𝗿𝗶𝘀𝘁𝗶𝗮𝗻 𝗖𝗶𝗮𝗰𝗰𝗶 dell'omonima gelateria.
+      Sabato 19 avremo il piacere di ospitare 𝗶𝗹 𝗠𝗮𝗲𝘀𝘁𝗿𝗼 𝗱𝗲𝗹 𝗚𝘂𝘀𝘁𝗼 𝗖𝗿𝗶𝘀𝘁𝗶𝗮𝗻 𝗖𝗶𝗮𝗰𝗰𝗶 dell'omonima gelateria.
 
       #Ciacci #ACT #AssociazioneCuochiTorino
     immagine: locandine/porte_aperte_p45.png
@@ -72,13 +72,13 @@ post:
       - "2026-12-18 15:30"
     piattaforme: [facebook, instagram, telegram]
 
-      - id: porte-aperte-01
+  - id: porte-aperte-01
     testo: |
-      L'Associazione Cuochi di Torino vi invita ai nostri eventi natalizi! Venite a gustare una tazza di zabaglione o di cioccolata calda e a scoprire i nostri  corsi!
+      L'Associazione Cuochi di Torino vi invita ai nostri eventi natalizi! Venite a gustare una tazza di zabaglione o di cioccolata calda e a scoprire i nostri corsi!
 
       Vi aspettiamo 𝗾𝘂𝗲𝘀𝘁𝗼 𝗽𝗼𝗺𝗲𝗿𝗶𝗴𝗴𝗶𝗼, 𝗱𝗮𝗹𝗹𝗲 𝟭𝟱:𝟬𝟬 𝗮𝗹𝗹𝗲 𝟭𝟴:𝟬𝟬, nella nostra sede di Via Bogino 17 a Torino.
 
-      Avremo il piacere di ospitare 𝗹𝗹 𝗠𝗮𝗲𝘀𝘁𝗿𝗼 𝗱𝗲𝗹 𝗚𝘂𝘀𝘁𝗼 𝗖𝗿𝗶𝘀𝘁𝗶𝗮𝗻 𝗖𝗶𝗮𝗰𝗰𝗶 dell'omonima gelateria.
+      Avremo il piacere di ospitare 𝗶𝗹 𝗠𝗮𝗲𝘀𝘁𝗿𝗼 𝗱𝗲𝗹 𝗚𝘂𝘀𝘁𝗼 𝗖𝗿𝗶𝘀𝘁𝗶𝗮𝗻 𝗖𝗶𝗮𝗰𝗰𝗶 dell'omonima gelateria.
 
       #Ciacci #ACT #AssociazioneCuochiTorino
     immagine: locandine/porte_aperte_p45.png
@@ -86,9 +86,9 @@ post:
       - "2026-12-19 09:30"
     piattaforme: [facebook, instagram, telegram]
 
-      - id: porte-aperte-02
+  - id: porte-aperte-02
     testo: |
-      L'Associazione Cuochi di Torino vi invita ai nostri eventi natalizi! Venite a gustare una tazza di zabaglione o di cioccolata calda e a scoprire i nostri  corsi!
+      L'Associazione Cuochi di Torino vi invita ai nostri eventi natalizi! Venite a gustare una tazza di zabaglione o di cioccolata calda e a scoprire i nostri corsi!
 
       Vi aspettiamo ancora 𝗾𝘂𝗲𝘀𝘁𝗼 𝗽𝗼𝗺𝗲𝗿𝗶𝗴𝗴𝗶𝗼, 𝗱𝗮𝗹𝗹𝗲 𝟭𝟱:𝟬𝟬 𝗮𝗹𝗹𝗲 𝟭𝟴:𝟬𝟬, nella nostra sede di Via Bogino 17 a Torino.
 
@@ -97,4 +97,3 @@ post:
     date:
       - "2026-12-20 09:50"
     piattaforme: [facebook, instagram, telegram]
-
